@@ -16,14 +16,13 @@
 //      "Remind me", "never ask", turning it off) runs unmodified.
 import puppeteer from 'puppeteer';
 import { cp, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
-import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { CHROME_ARGS, startFixtureServer } from './fixtures.mjs';
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const dist = path.join(root, 'dist');
-const fixtures = path.join(root, 'e2e', 'fixtures');
 const shots = path.join(root, 'docs', 'screenshots');
 const TIMEOUT = 15_000;
 
@@ -51,21 +50,7 @@ const nineAm = (isoDate, lead) => {
 };
 
 // ---------------------------------------------------------------- fixture server: one fictional site per *.test hostname
-const server = createServer(async (req, res) => {
-  const host = (req.headers.host ?? '').split(':')[0];
-  const file = req.url === '/' || req.url?.startsWith('/?') ? `${host.split('.')[0]}.html` : req.url?.slice(1);
-  try {
-    if (!file || file.includes('..') || file.includes('/')) throw new Error('bad path');
-    const body = await readFile(path.join(fixtures, file));
-    res.writeHead(200, { 'content-type': file.endsWith('.css') ? 'text/css' : 'text/html; charset=utf-8' });
-    res.end(body);
-  } catch {
-    res.writeHead(404).end('not found');
-  }
-});
-await new Promise((r) => server.listen(0, '127.0.0.1', r));
-const PORT = server.address().port;
-const site = (name) => `http://${name}.test:${PORT}/`;
+const { server, port: PORT, site } = await startFixtureServer();
 
 await mkdir(shots, { recursive: true });
 const tmp = await mkdtemp(path.join(tmpdir(), 'trial-clock-e2e-'));
@@ -76,13 +61,7 @@ async function launch(extPath, profile) {
     enableExtensions: [extPath],
     pipe: true,
     userDataDir: profile,
-    args: [
-      '--no-first-run',
-      '--no-default-browser-check',
-      '--lang=en-US',
-      `--host-resolver-rules=MAP *.test 127.0.0.1`,
-      '--disable-features=HttpsUpgrades,HttpsFirstBalancedModeAutoEnable',
-    ],
+    args: CHROME_ARGS,
   });
   const swTarget = await browser.waitForTarget((t) => t.type() === 'service_worker' && t.url().endsWith('/background.js'), { timeout: TIMEOUT });
   const extId = new URL(swTarget.url()).host;
