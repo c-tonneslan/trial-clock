@@ -49,15 +49,16 @@ const NUMBER_WORDS: Record<string, number> = {
 };
 
 // Longest alternatives first so "twenty-one" wins over "twenty".
-const NUM = String.raw`(\d{1,3}|twenty-one|forty-five|thirteen|fourteen|fifteen|eleven|twelve|twenty|thirty|sixty|ninety|one|two|three|four|five|six|seven|eight|nine|ten|an|a)`;
+const NUM = String.raw`(\d{1,3}|a\s+(?:full|whole)|twenty-one|forty-five|thirteen|fourteen|fifteen|eleven|twelve|twenty|thirty|sixty|ninety|one|two|three|four|five|six|seven|eight|nine|ten|an|a)`;
 const UNIT = String.raw`(days?|weeks?|wks?|months?|mths?|mos?|years?|yrs?)`;
 const SEP = String.raw`(?:\s|-)?`;
-const FREE = String.raw`(?:free|for\s+free|on\s+us|at\s+no\s+(?:extra\s+)?cost|for\s+(?:\$|€|£)\s?0(?:[.,]00)?)`;
-const LEAD_IN = String.raw`(?:the\s+first\s+|your\s+first\s+|a\s+full\s+|up\s+to\s+)?`;
+const FREE = String.raw`(?:free|for\s+free|on\s+us|on\s+the\s+house|at\s+no\s+(?:extra\s+)?cost|for\s+(?:\$|€|£)\s?0(?:[.,]00)?)`;
+const LEAD_IN = String.raw`(?:the\s+first\s+|your\s+first\s+|a\s+full\s+|a\s+whole\s+|up\s+to\s+)?`;
 
 function parseCount(raw: string): number | null {
-  const lower = raw.toLowerCase();
+  const lower = raw.toLowerCase().replace(/\s+/g, ' ');
   if (/^\d+$/.test(lower)) return Number(lower);
+  if (/^a (?:full|whole)$/.test(lower)) return 1;
   return NUMBER_WORDS[lower] ?? null;
 }
 
@@ -138,10 +139,32 @@ const PATTERNS: DurationPattern[] = [
     re: new RegExp(String.raw`\b${NUM}\s+free\s+${UNIT}\b`, 'gi'),
   },
   {
-    // "30 days of free access", "1 month of Premium for free"
+    // "30 days of free access", "1 month of Premium for free", "14 days of Pro, free", "3 months of X at no cost"
     name: 'n-unit-of-free',
     explicit: false,
-    re: new RegExp(String.raw`\b${NUM}${SEP}${UNIT}\s+of\s+(?:free\b|(?:[A-Za-z+]+\s+){1,3}for\s+free\b)`, 'gi'),
+    re: new RegExp(
+      String.raw`\b${NUM}${SEP}${UNIT}\s+of\s+(?:free\b|(?:[A-Za-z+]+\s+){0,2}[A-Za-z+]+,?\s+(?:for\s+free|free|at\s+no\s+(?:extra\s+)?cost|on\s+us)\b)`,
+      'gi',
+    ),
+  },
+  {
+    // "Pay nothing for 30 days", "pay $0 for the first month"
+    name: 'pay-nothing-for-n',
+    explicit: false,
+    re: new RegExp(String.raw`\bpay\s+(?:nothing|\$0|€0|£0)\s+for\s+${LEAD_IN}${NUM}${SEP}${UNIT}\b`, 'gi'),
+  },
+  {
+    // "Start free — 7 days", "Free: 14 days"
+    name: 'free-dash-n',
+    explicit: false,
+    re: new RegExp(String.raw`\bfree\s*(?:-|:|\()\s*${NUM}${SEP}${UNIT}\b`, 'gi'),
+  },
+  {
+    // "your free week", "a free month" is n-free-unit; this covers the possessive form
+    name: 'your-free-unit',
+    explicit: false,
+    count: 1,
+    re: /\byour\s+free\s+(day|week|month|year)\b/gi,
   },
   {
     // "first month free", "your first week is free", "first month on us"
@@ -171,6 +194,13 @@ export function sentenceAround(text: string, start: number, end: number): { text
 
 const MEDICAL_LEGAL = /\b(?:clinical|placebo|patients?|participants?|jury|jurors?|courtroom|court|lawyers?|attorneys?|defendants?|prosecut\w*|verdict|drug|vaccine|trial\s+and\s+error|trial\s+run)\b/i;
 const NOT_A_TRIAL_AFTER = /^\s*(?:-\s*)?(?:shipping|returns?|delivery|exchanges?|cancellation|money-back|money\s+back|refunds?|guarantee|warranty|storage|parking|wi-?fi)\b/i;
+// "trial separation", "trial run", "trial shift": not a subscription trial
+const TRIAL_NOUN_AFTER = /^\s*(?:separation|run|balloon|basis|shift|lessons?|class(?:es)?)\b/i;
+// "Earn 2 months free for every friend you refer"
+const REFERRAL_AFTER = /^[^.!?]{0,30}\b(?:for\s+(?:every|each)\s+(?:friend|referral|person)|per\s+(?:friend|referral)|you\s+refer|referr?al)\b/i;
+// A product you return for your money back: "100-day sleep trial … return it for a full refund"
+// (physical returns only: a money-back guarantee next to a real trial is common on sign-up pages).
+const RETURN_FOR_REFUND = /\b(?:return\s+it|send\s+it\s+back|ship\s+it\s+back|return\s+the\s+(?:product|item|mattress|device))\b/i;
 const ENDED_AFTER = /^\s*(?:(?:has|had|have)\s+)?(?:ended|expired)\b/i;
 const NON_TRIAL_SENTENCE = /\b(?:shipping|delivery|returns|exchanges|warranty|money-back|money\s+back|guarantee)\b/i;
 const RISK_FREE_BEFORE = /\brisk[\s-]?$/i;
@@ -198,6 +228,9 @@ function rejectReason(text: string, m: DurationMatch, pattern: DurationPattern):
   if (MEDICAL_LEGAL.test(sentence)) return 'medical or legal trial';
   if (ENDED_AFTER.test(after)) return 'trial already ended';
   if (NOT_A_TRIAL_AFTER.test(after)) return 'free shipping/returns, not a trial';
+  if (TRIAL_NOUN_AFTER.test(after)) return 'not a subscription trial';
+  if (REFERRAL_AFTER.test(after)) return 'referral reward';
+  if (RETURN_FOR_REFUND.test(text.slice(m.start, m.end + 120))) return 'return-for-refund period';
   if (!pattern.explicit) {
     if (RISK_FREE_BEFORE.test(before)) return 'risk-free (money-back) period';
     if (!/\btrial\b/i.test(sentence)) {

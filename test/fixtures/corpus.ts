@@ -109,6 +109,7 @@ export const positives: PositiveCase[] = [
   { text: 'Save $20 today: start a 7-day free trial, then $14.99/month.', duration: d(7, 'day'), price: usd(1499, 'month') },
   { text: 'Try 30 days free. Regularly $10/month, now $5/month after your trial.', duration: d(30, 'day'), price: usd(500, 'month') },
   { text: 'Start your 14-day free trial — no credit card needed.', duration: d(14, 'day'), price: null },
+  { text: 'Start your 7-day free trial. Cancel anytime. 30-day money-back guarantee on annual plans.', duration: d(7, 'day'), price: null },
   { text: 'Includes free shipping on your first box. Start your 7-day free trial, then $59.99 per box, billed every month.', duration: d(7, 'day'), price: usd(5999, 'month') },
 ];
 

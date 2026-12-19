@@ -50,6 +50,12 @@ describe('findDurations', () => {
     expect(got('Stream free for a month')).toEqual(['1 month']);
     expect(got('first month free')).toEqual(['1 month']);
     expect(got('1 yr free trial')).toEqual(['1 year']);
+    expect(got('Free for a whole month')).toEqual(['1 month']);
+    expect(got('Your first 14 days are on the house')).toEqual(['14 day']);
+    expect(got('Pay nothing for 30 days')).toEqual(['30 day']);
+    expect(got('Start free - 7 days')).toEqual(['7 day']);
+    expect(got('Start your free week')).toEqual(['1 week']);
+    expect(got('14 days of Pro, free')).toEqual(['14 day']);
   });
 
   it('finds every offer in a block, in order', () => {
@@ -82,6 +88,9 @@ describe('findDurations', () => {
     expect(why('Try it risk-free for 30 days')).toEqual(['risk-free (money-back) period']);
     expect(why('Your 14-day trial has ended')).toEqual(['trial already ended']);
     expect(why('Free shipping, and the first month free for returns')).toEqual(['shipping, returns or guarantee']);
+    expect(why('A 2-week trial separation')).toEqual(['not a subscription trial']);
+    expect(why('Earn 2 months free for every friend you refer')).toEqual(['referral reward']);
+    expect(why('100-day sleep trial. Not for you? Return it for a full refund.')).toEqual(['return-for-refund period']);
   });
 
   it('keeps a real trial even when the sentence also mentions annual billing', () => {

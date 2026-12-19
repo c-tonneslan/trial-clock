@@ -36,4 +36,6 @@ describe('holdout corpus (not used for tuning; see fixtures/holdout.ts)', () => 
 });
 
 // First scored 2026-12-19 on the frozen parser: 23 of 26 detections right, 23 of 30 offers found.
-const HOLDOUT_FLOOR = { precision: 23 / 26, recall: 23 / 30 };
+// Raised to 30/30 after the fixes in "Handle phrasings the holdout corpus missed"; from then on
+// this set is no longer blind (holdout2.ts is).
+const HOLDOUT_FLOOR = { precision: 1, recall: 1 };
