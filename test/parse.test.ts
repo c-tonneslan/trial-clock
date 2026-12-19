@@ -89,6 +89,8 @@ describe('findDurations', () => {
     expect(why('Your 14-day trial has ended')).toEqual(['trial already ended']);
     expect(why('Free shipping, and the first month free for returns')).toEqual(['shipping, returns or guarantee']);
     expect(why('A 2-week trial separation')).toEqual(['not a subscription trial']);
+    expect(why('Our testers ran a 6-month trial of the new shell')).toEqual(['a trial that took place, not an offer']);
+    expect(why('During the 30-day free trial you can cancel anytime')).toEqual([undefined]);
     expect(why('Earn 2 months free for every friend you refer')).toEqual(['referral reward']);
     expect(why('100-day sleep trial. Not for you? Return it for a full refund.')).toEqual(['return-for-refund period']);
   });

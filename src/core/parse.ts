@@ -202,6 +202,9 @@ const REFERRAL_AFTER = /^[^.!?]{0,30}\b(?:for\s+(?:every|each)\s+(?:friend|refer
 // (physical returns only: a money-back guarantee next to a real trial is common on sign-up pages).
 const RETURN_FOR_REFUND = /\b(?:return\s+it|send\s+it\s+back|ship\s+it\s+back|return\s+the\s+(?:product|item|mattress|device))\b/i;
 const ENDED_AFTER = /^\s*(?:(?:has|had|have)\s+)?(?:ended|expired)\b/i;
+// "our testers ran a 6-month trial of the shell", "after a 2-week trial": a trial
+// that happened, not one on offer. Only applied when the match has no "free".
+const EVENT_BEFORE = /\b(?:ran|run|running|conducted|completed|concluded|finished|underwent|held|during|after|following)\s+(?:a|an|the|our|their|its|this)\s+$/i;
 const NON_TRIAL_SENTENCE = /\b(?:shipping|delivery|returns|exchanges|warranty|money-back|money\s+back|guarantee)\b/i;
 const RISK_FREE_BEFORE = /\brisk[\s-]?$/i;
 // "2 months free with annual billing", "when you pay yearly", "on annual plans"
@@ -227,6 +230,7 @@ function rejectReason(text: string, m: DurationMatch, pattern: DurationPattern):
   const after = text.slice(m.end, m.end + 60);
   if (MEDICAL_LEGAL.test(sentence)) return 'medical or legal trial';
   if (ENDED_AFTER.test(after)) return 'trial already ended';
+  if (pattern.name === 'n-unit-trial' && !/free|no[\s-]cost|complimentary/i.test(m.text) && EVENT_BEFORE.test(before)) return 'a trial that took place, not an offer';
   if (NOT_A_TRIAL_AFTER.test(after)) return 'free shipping/returns, not a trial';
   if (TRIAL_NOUN_AFTER.test(after)) return 'not a subscription trial';
   if (REFERRAL_AFTER.test(after)) return 'referral reward';

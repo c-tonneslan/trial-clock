@@ -164,4 +164,5 @@ export const negatives: string[] = [
   'Free updates for 1 year',
   'The court trial lasted 3 weeks.',
   'Book a free demo — 30 minutes with our team.',
+  'Our field testers ran a 6-month trial of the new rain shell on the Pacific Crest Trail.',
 ];

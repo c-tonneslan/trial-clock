@@ -64,6 +64,12 @@ describe('detectOffers', () => {
     expect(got[0]!.score).toBeGreaterThan(got[1]!.score);
   });
 
+  it('finds all three plan prices when each card has a name, price, blurb and button', () => {
+    const card = (name: string, price: string) => [block(name, { weight: 2 }), block(price, { weight: 1 }), block('Short description of the plan.'), button(`Choose ${name}`)];
+    const blocks = [h2('Every plan starts with a 14-day free trial'), block('Pick a plan now and change it any time.'), ...card('Basic', '$8/month'), ...card('Plus', '$14/month'), ...card('Family', '$22/month')];
+    expect(detectOffers(blocks).map((c) => c.price?.cents)).toEqual([800, 1400, 2200]);
+  });
+
   it('merges repeats of the same offer and keeps the copy with a price', () => {
     const blocks = [
       h1('7-day free trial'),

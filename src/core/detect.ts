@@ -22,7 +22,8 @@ export interface Candidate {
 export const AUTO_PROMPT_MIN_SCORE = 4;
 
 const CTA_WORDS = /\b(?:start|try|begin|claim|get|activate|redeem|sign\s?up|subscribe|join|continue|free|trial)\b/i;
-const PRICE_LOOKAHEAD = 6;
+// Pricing cards often have a name, price, blurb and button each; 12 blocks covers three cards.
+const PRICE_LOOKAHEAD = 12;
 
 function ctaNearby(blocks: Block[], i: number): boolean {
   for (let j = Math.max(0, i - 3); j <= Math.min(blocks.length - 1, i + 3); j++) {
