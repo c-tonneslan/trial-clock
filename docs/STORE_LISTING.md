@@ -50,14 +50,21 @@ Open source under the MIT license: https://github.com/c-tonneslan/trial-clock
 
 ### Images
 
-Captured by `npm run e2e` from the unpacked extension in Chrome for Testing, using fixture pages for invented services. They are in [`docs/screenshots/`](screenshots/) at capture size and still need cropping or padding to the store's 1280×800 or 640×400 before upload; that step isn't automated yet.
+All in [`docs/store/`](store/), at the exact sizes the store asks for, as 24-bit PNG with no alpha channel. Regenerate them with `npm run store-images` ([`e2e/store.mjs`](../e2e/store.mjs)). The screenshots are real captures of the unpacked extension in Chrome for Testing on the e2e fixture pages for invented services (Brindlecast, Fernwick Fitness, Hollowpine Cloud), with a caption band added on top; the promo tiles are built from crops of the same real UI.
 
-| Store slot | Source | Shows |
-| --- | --- | --- |
-| Screenshot 1 | `screenshots/prompt.png` (2560×1600) | A sign-up page with the optional on-page prompt |
-| Screenshot 2 | `screenshots/popup-form.png` | The confirm form pre-filled from the page |
-| Screenshot 3 | `screenshots/popup-list.png` | The list of trials with countdowns and the avoided estimate |
-| Screenshot 4 | `screenshots/options.png` | Options: reminders, auto-detect explanation, data |
+Two things differ from a hand-driven session, and neither changes what is shown. The captures come from a copy of `dist/` that grants the optional `<all_urls>` permission up front, because headless Chrome can't click "Allow" on the permission dialog. And the popup in screenshots 2 to 4 is `popup.html` rendered as the confirm window that "Remind me" opens (or, for the list, in a tab at popup width), then drawn where Chrome puts the toolbar popup: Chrome refuses viewport emulation for real toolbar popups, so they can't be captured at a sharp pixel ratio. It is the same page, filled by the same code.
+
+| Store slot | File | Size | Shows |
+| --- | --- | --- | --- |
+| Screenshot 1 | `store/1-on-page-prompt.png` | 1280×800 | Brindlecast sign-up page with the optional prompt: "Looks like a 7-day free trial, then $9.99/mo." |
+| Screenshot 2 | `store/2-prefilled-form.png` | 1280×800 | The confirm form pre-filled from that page: 7 days, $9.99 per month, first charge date, reminder schedule |
+| Screenshot 3 | `store/3-trial-list.png` | 1280×800 | The trial list with countdowns, a cancelled trial in history and the charges-avoided estimate |
+| Screenshot 4 | `store/4-plan-picker.png` | 1280×800 | Fernwick Fitness pricing page with three plans, and the popup's "Offers on this page" menu |
+| Screenshot 5 | `store/5-options.png` | 1280×800 | Options: reminder lead times and hour, the Chrome-must-be-running note, auto-detect and its permission explanation |
+| Small promo tile | `store/promo-small-440x280.png` | 440×280 | Icon, name, tagline and a real trial card ("Bills tomorrow") |
+| Marquee promo tile | `store/promo-marquee-1400x560.png` | 1400×560 | Icon, name, tagline, three points, and the real trial list and on-page prompt |
+
+Upload the screenshots in that order. Dates in them are relative to the day they were captured (2026-12-19).
 
 **Icon**: `public/icons/icon-128.png`
 

@@ -240,6 +240,7 @@ flowchart LR
 | `npm run lint` / `npm run typecheck` | ESLint, `tsc --noEmit` (strict) |
 | `npm run check` | All four of the above plus the build |
 | `npm run e2e` | Build, then run the end-to-end check below (about 30 seconds) |
+| `npm run store-images` | Build, then capture the Chrome Web Store screenshots and promo tiles into `docs/store/` (see [docs/STORE_LISTING.md](docs/STORE_LISTING.md#images)) |
 | `npm run icons` | Re-rasterize `assets/icon.svg` into `public/icons/` |
 | `npm run zip` | Package `dist/` as `trial-clock-v<version>.zip` |
 
