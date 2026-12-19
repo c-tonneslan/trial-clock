@@ -35,4 +35,5 @@ describe('holdout corpus (not used for tuning; see fixtures/holdout.ts)', () => 
   });
 });
 
-const HOLDOUT_FLOOR = { precision: 0, recall: 0 };
+// First scored 2026-12-19 on the frozen parser: 23 of 26 detections right, 23 of 30 offers found.
+const HOLDOUT_FLOOR = { precision: 23 / 26, recall: 23 / 30 };
