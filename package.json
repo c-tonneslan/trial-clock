@@ -1,0 +1,37 @@
+{
+  "name": "trial-clock",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Catch a free trial on the sign-up page and get reminded before it bills.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "watch": "node scripts/build.mjs --watch",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "corpus": "tsx scripts/corpus-report.ts",
+    "e2e": "npm run build && node e2e/run.mjs",
+    "icons": "node scripts/make-icons.mjs",
+    "zip": "node scripts/zip.mjs",
+    "check": "npm run lint && npm run typecheck && npm run test && npm run build"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/chrome": "^0.3.10",
+    "@types/node": "^22.20.8",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.0",
+    "puppeteer": "^26.3.0",
+    "tsx": "^4.23.16",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.76.0",
+    "vitest": "^5.1.2"
+  }
+}
