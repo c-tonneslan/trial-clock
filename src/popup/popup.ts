@@ -3,7 +3,7 @@
 // small window, with ?draft=1, when you click "Remind me" on the on-page
 // prompt.
 import { localIsoDate } from '../core/dates';
-import { detectOffers } from '../core/detect';
+import { AUTO_PROMPT_MIN_SCORE, detectOffers } from '../core/detect';
 import type { Candidate } from '../core/detect';
 import { CURRENCIES, editedTrial, formFromDraft, formFromTrial, newTrial, validateForm, withComputedCharge } from '../core/draft';
 import type { Draft, FormErrors, FormValues } from '../core/draft';
@@ -249,7 +249,8 @@ function setFound(draft: Draft, chosen: Candidate | undefined, problem?: string)
   const box = $('found');
   box.replaceChildren();
   if (problem) box.append(problem);
-  else if (chosen) box.append('Found on this page: ', h('q', {}, chosen.snippet));
+  else if (chosen && chosen.score >= AUTO_PROMPT_MIN_SCORE) box.append('Found on this page: ', h('q', {}, chosen.snippet));
+  else if (chosen) box.append('Possible match, please check it: ', h('q', {}, chosen.snippet));
   else if (mode?.kind === 'new') box.append('No trial offer found on this page. Fill in the length and date below.');
   if (chosen?.noCardRequired) box.append(h('span', { class: 'warn' }, 'This page says no card is required, so the trial may simply end without billing.'));
   if (chosen?.price?.note) $('price-note').textContent = `Computed from “${chosen.price.note}”.`;
