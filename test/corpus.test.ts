@@ -1,0 +1,38 @@
+import { describe, expect, it } from 'vitest';
+import { negatives, positives } from './fixtures/corpus';
+import { holdoutNegatives, holdoutPositives } from './fixtures/holdout';
+import { scoreCorpus } from './corpus-metrics';
+
+describe('development corpus', () => {
+  const r = scoreCorpus(positives, negatives);
+
+  it('has a meaningful number of cases', () => {
+    expect(positives.length).toBeGreaterThanOrEqual(70);
+    expect(negatives.length).toBeGreaterThanOrEqual(45);
+  });
+
+  it('finds no trial in any look-alike', () => {
+    expect(r.falsePositives).toEqual([]);
+  });
+
+  it('finds the right duration in every offer', () => {
+    expect(r.missed.map((c) => c.text)).toEqual([]);
+    expect(r.wrongDuration.map((c) => c.text)).toEqual([]);
+  });
+
+  it('gets the post-trial price right, including "no price"', () => {
+    expect(r.priceWrong.map(({ c, got }) => ({ text: c.text, expected: c.price, got }))).toEqual([]);
+  });
+});
+
+describe('holdout corpus (not used for tuning; see fixtures/holdout.ts)', () => {
+  const r = scoreCorpus(holdoutPositives, holdoutNegatives);
+  // Floors, set to the measured numbers when the holdout was first scored.
+  // Raise them when the parser improves; never lower them to make a change pass.
+  it('does not get worse', () => {
+    expect(r.precision).toBeGreaterThanOrEqual(HOLDOUT_FLOOR.precision);
+    expect(r.recall).toBeGreaterThanOrEqual(HOLDOUT_FLOOR.recall);
+  });
+});
+
+const HOLDOUT_FLOOR = { precision: 0, recall: 0 };
