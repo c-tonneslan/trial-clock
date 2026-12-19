@@ -2,13 +2,15 @@
 //   npm run corpus
 import { negatives, positives } from '../test/fixtures/corpus';
 import { holdoutNegatives, holdoutPositives } from '../test/fixtures/holdout';
+import { holdout2Negatives, holdout2Positives } from '../test/fixtures/holdout2';
 import { scoreCorpus } from '../test/corpus-metrics';
 
 const pct = (x: number) => `${(x * 100).toFixed(1)}%`;
 
 for (const [name, pos, neg] of [
   ['development corpus', positives, negatives],
-  ['holdout corpus', holdoutPositives, holdoutNegatives],
+  ['holdout corpus (used for fixes, no longer blind)', holdoutPositives, holdoutNegatives],
+  ['holdout 2 corpus (blind)', holdout2Positives, holdout2Negatives],
 ] as const) {
   const r = scoreCorpus(pos, neg);
   console.log(`\n${name}: ${r.positives} offers, ${r.negatives} look-alikes`);

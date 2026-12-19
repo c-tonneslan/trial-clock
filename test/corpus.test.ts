@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { negatives, positives } from './fixtures/corpus';
 import { holdoutNegatives, holdoutPositives } from './fixtures/holdout';
+import { holdout2Negatives, holdout2Positives } from './fixtures/holdout2';
 import { scoreCorpus } from './corpus-metrics';
 
 describe('development corpus', () => {
@@ -39,3 +40,14 @@ describe('holdout corpus (not used for tuning; see fixtures/holdout.ts)', () => 
 // Raised to 30/30 after the fixes in "Handle phrasings the holdout corpus missed"; from then on
 // this set is no longer blind (holdout2.ts is).
 const HOLDOUT_FLOOR = { precision: 1, recall: 1 };
+
+describe('holdout 2 corpus (blind; see fixtures/holdout2.ts)', () => {
+  const r = scoreCorpus(holdout2Positives, holdout2Negatives);
+  it('does not get worse', () => {
+    // Scored once on 2026-12-19: 19 of 21 detections right, 19 of 20 offers found,
+    // 17 of 19 prices exact. Known failures are listed in the README.
+    expect(r.precision).toBeGreaterThanOrEqual(19 / 21);
+    expect(r.recall).toBeGreaterThanOrEqual(19 / 20);
+    expect(r.priceCorrect).toBeGreaterThanOrEqual(17);
+  });
+});
