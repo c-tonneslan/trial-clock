@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Trial Clock options</title>
+    <link rel="stylesheet" href="options.css" />
+  </head>
+  <body>
+    <main>
+      <header class="brand">
+        <img src="icons/icon-48.png" width="40" height="40" alt="" />
+        <div>
+          <h1>Trial Clock</h1>
+          <p class="muted">Catch a free trial on the sign-up page. Get reminded before it bills.</p>
+        </div>
+      </header>
+
+      <section aria-labelledby="rem-h">
+        <h2 id="rem-h">Reminders</h2>
+        <fieldset class="checks">
+          <legend>Remind me</legend>
+          <label><input type="checkbox" data-lead="7" /> 7 days before</label>
+          <label><input type="checkbox" data-lead="3" /> 3 days before</label>
+          <label><input type="checkbox" data-lead="2" /> 2 days before</label>
+          <label><input type="checkbox" data-lead="1" /> 1 day before</label>
+          <label><input type="checkbox" data-lead="0" /> The morning of the charge</label>
+        </fieldset>
+        <label class="inline" for="hour">At <select id="hour"></select> local time</label>
+        <p id="rem-status" class="status" role="status" aria-live="polite"></p>
+
+        <div class="callout">
+          <p><strong>Reminders need Chrome to be running.</strong> Chrome only fires extension alarms while it's open. If it was closed when a reminder was due, you get it the next time Chrome starts, as long as the charge date hasn't passed. If the computer is off on the day, you get nothing.</p>
+          <p>For a reminder that doesn't depend on Chrome, click <b>Calendar</b> on a trial in the popup and open the <code>.ics</code> file in your calendar app. It carries the same reminders.</p>
+          <p>If a test notification doesn't appear, your operating system may be blocking Chrome's notifications (on macOS: System Settings, Notifications, Google Chrome).</p>
+          <button id="test" class="btn" type="button">Send a test notification</button>
+        </div>
+      </section>
+
+      <section aria-labelledby="auto-h">
+        <h2 id="auto-h">Auto-detect <span class="badge">off by default</span></h2>
+        <label class="toggle">
+          <input id="auto" type="checkbox" />
+          <span><strong>Offer to track trials I come across</strong><br /><span class="muted">Shows a small prompt in the corner of a page when it looks like a free-trial sign-up.</span></span>
+        </label>
+        <ul class="facts">
+          <li><strong>This needs permission to read every site.</strong> Turning it on asks Chrome for access to "all websites". Chrome's dialog says the extension can "read and change all your data on all websites"; that's the fixed wording for this permission.</li>
+          <li><strong>What it actually does:</strong> on each page, a small script checks with the extension whether to look at all, then scans the visible text for trial offers. The text stays in the tab. Nothing is stored or sent unless you click <b>Remind me</b>, and then only the offer it found (length and price).</li>
+          <li><strong>Without it,</strong> Trial Clock has no access to any site until you click its toolbar button, and then only to that one tab.</li>
+          <li>Turning it off removes the permission again.</li>
+        </ul>
+        <p id="auto-status" class="status" role="status" aria-live="polite"></p>
+
+        <h3>Never ask on these sites</h3>
+        <ul id="never" class="never"></ul>
+        <p id="never-empty" class="muted small">None yet. Click "Never on this site" on a prompt to add one.</p>
+      </section>
+
+      <section aria-labelledby="data-h">
+        <h2 id="data-h">Your data</h2>
+        <p id="area-status"></p>
+        <button id="to-sync" class="btn" type="button" hidden>Try sync again</button>
+        <div class="row actions">
+          <button id="export" class="btn" type="button">Export JSON</button>
+          <label class="btn file-btn">Import JSON<input id="import" type="file" accept="application/json,.json" /></label>
+          <label class="inline small"><input id="import-settings" type="checkbox" /> Also import reminder settings</label>
+        </div>
+        <p id="data-status" class="status" role="status" aria-live="polite"></p>
+      </section>
+
+      <section aria-labelledby="privacy-h">
+        <h2 id="privacy-h">Privacy</h2>
+        <ul class="facts">
+          <li><strong>No network requests.</strong> The extension never contacts a server: no analytics, no telemetry, no remote code.</li>
+          <li><strong>Page text is read locally and thrown away.</strong> Only the fields you confirm are saved.</li>
+          <li><strong>Trials are stored in <code>chrome.storage.sync</code></strong>, which Chrome copies to your other computers if you're signed in with sync turned on. Google holds that copy as part of your Chrome sync data.</li>
+        </ul>
+      </section>
+    </main>
+    <script src="options.js"></script>
+  </body>
+</html>
