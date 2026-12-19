@@ -15,9 +15,9 @@ import type { Duration, Period, Price, Unit } from './types';
 /** Collapses whitespace and unifies dashes and apostrophes so the patterns stay readable. */
 export function normalizeText(text: string): string {
   return text
-    .replace(/[    ​]/g, ' ')
-    .replace(/[‐-―−]/g, '-')
-    .replace(/[‘’]/g, "'")
+    .replace(/[\u00a0\u2007\u2009\u202f\u200b]/g, ' ')
+    .replace(/[\u2010-\u2015\u2212]/g, '-')
+    .replace(/[\u2018\u2019]/g, "'")
     .replace(/\s+/g, ' ')
     .trim();
 }
