@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Trial Clock</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header class="top">
+      <img src="icons/icon-32.png" width="24" height="24" alt="" />
+      <h1>Trial Clock</h1>
+      <a id="open-options" class="head-link" href="options.html" target="_blank">Options</a>
+    </header>
+
+    <main id="list-view">
+      <div class="track-row">
+        <button id="track" class="btn primary" type="button">Track a trial here</button>
+        <button id="add-manual" class="btn" type="button">Add by hand</button>
+      </div>
+      <p class="hint">Reads this page only when you click, to pre-fill the form. Nothing is saved until you confirm.</p>
+
+      <section aria-labelledby="active-h">
+        <h2 id="active-h" class="section-title">Active trials</h2>
+        <ul id="active" class="cards"></ul>
+        <p id="empty" class="empty" hidden>No trials yet. Open a sign-up page and click <b>Track a trial here</b>.</p>
+      </section>
+
+      <details id="history-box" hidden>
+        <summary>History <span id="history-count" class="count"></span></summary>
+        <ul id="history" class="history"></ul>
+      </details>
+
+      <p id="avoided" class="avoided" hidden></p>
+
+      <footer class="foot">
+        Reminders only fire while Chrome is running. Use <b>Calendar</b> on a trial for a reminder that doesn't depend on Chrome.
+      </footer>
+    </main>
+
+    <main id="form-view" hidden>
+      <form id="form" novalidate>
+        <h2 id="form-title" class="form-title">Track a trial</h2>
+        <div id="found" class="found" role="status"></div>
+        <label id="choice-row" class="field" hidden>
+          <span>Offers on this page</span>
+          <select id="choice"></select>
+        </label>
+
+        <label class="field">
+          <span>Service</span>
+          <input id="service" type="text" autocomplete="off" maxlength="80" required />
+          <small class="err" data-for="service"></small>
+        </label>
+
+        <div class="field">
+          <span id="len-label">Free trial length</span>
+          <div class="row" role="group" aria-labelledby="len-label">
+            <input id="durationCount" type="number" min="1" max="999" inputmode="numeric" aria-label="Number" class="num" />
+            <select id="durationUnit" aria-label="Unit">
+              <option value="day">days</option>
+              <option value="week">weeks</option>
+              <option value="month">months</option>
+              <option value="year">years</option>
+            </select>
+          </div>
+          <small class="err" data-for="durationCount"></small>
+        </div>
+
+        <div class="row two">
+          <label class="field">
+            <span>Started</span>
+            <input id="startDate" type="date" required />
+            <small class="err" data-for="startDate"></small>
+          </label>
+          <label class="field">
+            <span>First charge</span>
+            <input id="chargeDate" type="date" required />
+            <small class="err" data-for="chargeDate"></small>
+          </label>
+        </div>
+
+        <div class="field">
+          <span id="price-label">Price after the trial <em class="opt">optional</em></span>
+          <div class="row" role="group" aria-labelledby="price-label">
+            <input id="priceAmount" type="text" inputmode="decimal" placeholder="9.99" aria-label="Amount" class="amount" />
+            <select id="currency" aria-label="Currency"></select>
+            <select id="period" aria-label="Billing period">
+              <option value="month">per month</option>
+              <option value="year">per year</option>
+              <option value="week">per week</option>
+              <option value="quarter">per quarter</option>
+              <option value="">one charge</option>
+            </select>
+          </div>
+          <small id="price-note" class="note" hidden></small>
+          <small class="err" data-for="priceAmount"></small>
+        </div>
+
+        <label class="field">
+          <span>Cancel or manage page</span>
+          <input id="manageUrl" type="url" placeholder="https://" autocomplete="off" />
+          <small class="note">The reminder opens this. Paste the account or billing page if you know it.</small>
+          <small class="err" data-for="manageUrl"></small>
+        </label>
+
+        <p id="schedule" class="schedule"></p>
+
+        <div class="row actions">
+          <button id="save" class="btn primary" type="submit">Save reminder</button>
+          <button id="back" class="btn" type="button">Back</button>
+        </div>
+      </form>
+    </main>
+
+    <script src="popup.js"></script>
+  </body>
+</html>
